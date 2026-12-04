@@ -651,6 +651,93 @@ footer {
 
 /* RESPONSIVE */
 
+
+/* SYMBOLBIBLIOTHEK */
+
+.studio-page .symbol-categories {
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin:12px 0;
+}
+
+.studio-page .symbol-category {
+    border:1px solid var(--s-border);
+    border-radius:999px;
+    background:#091326;
+    color:var(--s-muted);
+    padding:7px 11px;
+    font-size:11px;
+    font-weight:700;
+    transition:.2s;
+}
+
+.studio-page .symbol-category:hover,
+.studio-page .symbol-category.active {
+    border-color:var(--s-blue);
+    background:#18385d;
+    color:white;
+}
+
+.studio-page .symbol-grid {
+    display:grid;
+    grid-template-columns:repeat(8,minmax(0,1fr));
+    gap:7px;
+    margin-top:12px;
+}
+
+.studio-page .symbol-button {
+    min-width:0;
+    min-height:54px;
+    display:grid;
+    place-items:center;
+    border:1px solid var(--s-border);
+    border-radius:9px;
+    background:#091326;
+    color:var(--s-text);
+    font-size:25px;
+    line-height:1;
+    transition:transform .15s,border-color .15s,background .15s;
+}
+
+.studio-page .symbol-button:hover {
+    transform:translateY(-2px);
+    border-color:var(--s-blue);
+    background:#18385d;
+}
+
+.studio-page .symbol-button:focus-visible,
+.studio-page .symbol-category:focus-visible {
+    outline:2px solid var(--s-blue);
+    outline-offset:2px;
+}
+
+.studio-page .symbol-copy-status {
+    min-height:42px;
+    display:flex;
+    align-items:center;
+    margin-top:12px;
+    padding:10px 12px;
+    border:1px solid var(--s-border);
+    border-radius:9px;
+    background:#091326;
+    color:var(--s-muted);
+    font-size:12px;
+}
+
+.studio-page .symbol-copy-status.success {
+    border-color:#26718b;
+    color:#9cecf0;
+}
+
+.studio-page .symbol-empty {
+    grid-column:1/-1;
+    padding:18px 10px;
+    text-align:center;
+    color:var(--s-muted);
+    font-size:13px;
+}
+
 @media(max-width:850px) {
     .studio-page .tools-grid {
         grid-template-columns:1fr;
@@ -703,12 +790,20 @@ footer {
         grid-template-columns:repeat(4,minmax(0,1fr));
     }
 
+    .studio-page .symbol-grid {
+        grid-template-columns:repeat(6,minmax(0,1fr));
+    }
+
     .studio-tools-nav .nav-btn {
         flex:1 1 100%;
     }
 }
 
 @media(max-width:380px) {
+    .studio-page .symbol-grid {
+        grid-template-columns:repeat(5,minmax(0,1fr));
+    }
+
     .logo {
         font-size:21px;
     }
@@ -824,6 +919,48 @@ footer {
 
             <p class="muted">
                 Sonderzeichen können je nach App und Schriftart unterschiedlich dargestellt werden.
+            </p>
+        </section>
+
+
+        <!-- SYMBOLBIBLIOTHEK -->
+
+        <section class="tool-card" id="symbols">
+            <div class="tool-title">
+                <div class="tool-icon">✦</div>
+                <div>
+                    <h2>Symbolbibliothek</h2>
+                    <p>Symbole anklicken und sofort kopieren</p>
+                </div>
+            </div>
+
+            <label for="symbolSearch">Symbol suchen</label>
+            <input type="text" id="symbolSearch" placeholder="z. B. Herz, Stern, Pfeil ...">
+
+            <div class="symbol-categories" id="symbolCategories" aria-label="Symbolkategorien">
+                <button type="button" class="symbol-category active" data-category="all">Alle</button>
+                <button type="button" class="symbol-category" data-category="hearts">Herzen</button>
+                <button type="button" class="symbol-category" data-category="stars">Sterne</button>
+                <button type="button" class="symbol-category" data-category="arrows">Pfeile</button>
+                <button type="button" class="symbol-category" data-category="decorative">Deko</button>
+                <button type="button" class="symbol-category" data-category="math">Mathe</button>
+                <button type="button" class="symbol-category" data-category="currency">Währung</button>
+                <button type="button" class="symbol-category" data-category="music">Musik</button>
+                <button type="button" class="symbol-category" data-category="weather">Wetter</button>
+                <button type="button" class="symbol-category" data-category="gaming">Gaming</button>
+                <button type="button" class="symbol-category" data-category="letters">Buchstaben</button>
+                <button type="button" class="symbol-category" data-category="faces">Smileys</button>
+            </div>
+
+            <div class="symbol-grid" id="symbolGrid" aria-label="Anklickbare Symbole"></div>
+
+            <div class="symbol-copy-status" id="symbolCopyStatus" role="status" aria-live="polite">
+                Klicke auf ein Symbol, um es direkt zu kopieren.
+            </div>
+
+            <p class="muted">
+                Das ausgewählte Zeichen wird in deine Zwischenablage kopiert.
+                Du kannst es anschließend überall einfügen.
             </p>
         </section>
 
@@ -1242,6 +1379,102 @@ $("resetFont").addEventListener("click",() => {
 });
 
 updateFont();
+
+
+/* SYMBOLBIBLIOTHEK */
+
+const symbolCatalog = [
+    {category:"hearts", name:"Herzen", symbols:"♥ ♡ ❤ ❥ ❣ ღ დ ლ 💗 💖 💕 💞 💓 💘 💝 🖤 🤍 🤎 💜 💙 💚 💛 🧡"},
+    {category:"stars", name:"Sterne", symbols:"★ ☆ ✦ ✧ ✩ ✪ ✫ ✬ ✭ ✮ ✯ ✰ ✡ ⭐ 🌟 ✨ ❂ ❉ ❊ ❋ ※ ⁂"},
+    {category:"arrows", name:"Pfeile", symbols:"← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙ ⇐ ⇑ ⇒ ⇓ ⇔ ⇕ ➜ ➝ ➞ ➟ ➠ ➤ ➥ ➦ ➧ ➨ ↩ ↪ ⤴ ⤵ ⬅ ⬆ ⬇ ⬈ ⬉ ⬊ ⬋"},
+    {category:"decorative", name:"Deko", symbols:"• ◦ ● ○ ◎ ◉ ◆ ◇ ♦ ♢ ■ □ ▪ ▫ ▲ △ ▼ ▽ ♠ ♣ ♧ ♤ ❖ ❀ ✿ ❁ ❃ ❋ ※ ⁕ ⁖ ⁘ ⁙ ╳ ╱ ╲ ─ │ ┌ ┐ └ ┘"},
+    {category:"math", name:"Mathe", symbols:"＋ − × ÷ = ≠ ≈ ≡ ≤ ≥ < > ± ∓ √ ∛ ∜ ∞ ∑ ∏ ∫ ∂ ∆ π µ Ω ω α β γ θ λ φ Σ ∴ ∵ ∝ ⊂ ⊃ ⊆ ⊇ ∩ ∪ ∅"},
+    {category:"currency", name:"Währung", symbols:"$ € £ ¥ ₹ ₽ ₩ ₿ ¢ ₺ ₴ ₦ ₱ ฿ ₫ ₡ ₲ ₵ ₸"},
+    {category:"music", name:"Musik", symbols:"♪ ♫ ♬ ♩ ♭ ♮ ♯ 🎵 🎶"},
+    {category:"weather", name:"Wetter", symbols:"☀ ☼ ☁ ☂ ☔ ❄ ❅ ❆ ☃ ☄ ⚡ ☾ ☽ ☪"},
+    {category:"gaming", name:"Gaming", symbols:"♔ ♕ ♖ ♗ ♘ ♙ ♚ ♛ ♜ ♝ ♞ ♟ ⚔ 🛡 ⚙ ⌖ ⌘ ⎋ ⏻ ▶ ▷ ▣ ⏸ ⏹"},
+    {category:"letters", name:"Buchstaben", symbols:"Ⓐ Ⓑ Ⓒ Ⓓ Ⓔ Ⓕ Ⓖ Ⓗ Ⓘ Ⓙ Ⓚ Ⓛ Ⓜ Ⓝ Ⓞ Ⓟ Ⓠ Ⓡ Ⓢ Ⓣ Ⓤ Ⓥ Ⓦ Ⓧ Ⓨ Ⓩ ℂ ℍ ℕ ℙ ℚ ℝ ℤ"},
+    {category:"faces", name:"Smileys", symbols:"☺ ☻ ツ ㋡ ☹ ღ ◕ ◡ ◠ ಠ ಥ ʘ‿ʘ ¯\\_(ツ)_/¯"}
+];
+
+const symbolGrid = $("symbolGrid");
+const symbolSearch = $("symbolSearch");
+const symbolStatus = $("symbolCopyStatus");
+let activeSymbolCategory = "all";
+
+function renderSymbolGrid() {
+    const query = symbolSearch.value.trim().toLocaleLowerCase("de");
+    symbolGrid.innerHTML = "";
+
+    const symbols = [];
+    symbolCatalog.forEach(group => {
+        if (activeSymbolCategory !== "all" && group.category !== activeSymbolCategory) return;
+        group.symbols.split(/\s+/).forEach(symbol => {
+            if (!symbol) return;
+            if (query && !symbol.toLocaleLowerCase("de").includes(query) &&
+                !group.name.toLocaleLowerCase("de").includes(query)) return;
+            symbols.push(symbol);
+        });
+    });
+
+    if (!symbols.length) {
+        const empty = document.createElement("div");
+        empty.className = "symbol-empty";
+        empty.textContent = "Keine passenden Symbole gefunden.";
+        symbolGrid.appendChild(empty);
+        return;
+    }
+
+    symbols.forEach(symbol => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "symbol-button";
+        button.textContent = symbol;
+        button.title = "Symbol " + symbol + " kopieren";
+        button.setAttribute("aria-label", "Symbol " + symbol + " kopieren");
+        button.addEventListener("click", () => copySymbol(symbol));
+        symbolGrid.appendChild(button);
+    });
+}
+
+async function copySymbol(symbol) {
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(symbol);
+        } else {
+            const temp = document.createElement("textarea");
+            temp.value = symbol;
+            temp.setAttribute("readonly", "");
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            const copied = document.execCommand("copy");
+            temp.remove();
+            if (!copied) throw new Error("Kopieren nicht möglich");
+        }
+
+        symbolStatus.textContent = "✓ " + symbol + " wurde kopiert – du kannst es jetzt einfügen.";
+        symbolStatus.classList.add("success");
+    } catch (error) {
+        symbolStatus.textContent = "Kopieren wurde vom Browser blockiert. Bitte markiere das Symbol und kopiere es manuell: " + symbol;
+        symbolStatus.classList.remove("success");
+    }
+}
+
+symbolSearch.addEventListener("input", renderSymbolGrid);
+
+document.querySelectorAll("#symbolCategories .symbol-category").forEach(button => {
+    button.addEventListener("click", () => {
+        activeSymbolCategory = button.dataset.category;
+        document.querySelectorAll("#symbolCategories .symbol-category").forEach(item => {
+            item.classList.toggle("active", item === button);
+        });
+        renderSymbolGrid();
+    });
+});
+
+renderSymbolGrid();
 
 /* HINTERGRUND ENTFERNEN */
 
