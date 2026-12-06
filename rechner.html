@@ -1,0 +1,962 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>DUP7O — Rechner</title>
+
+<style>
+:root {
+    --bg: #080d19;
+    --panel: #101a2c;
+    --blue: #4169ff;
+    --blue2: #7095ff;
+    --text: #f4f7ff;
+    --muted: #a6b6d1;
+    --line: rgba(145,170,220,.16);
+    --max: 1160px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+.wrap {
+    width: min(var(--max), calc(100% - 44px));
+    margin: auto;
+}
+
+/* HEADER */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: #080d19ef;
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+}
+
+.nav {
+    position: relative;
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 950;
+    letter-spacing: -.075em;
+}
+
+.logo span,
+.small-logo span {
+    color: var(--blue2);
+}
+
+.nav-cta {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border-radius: 12px;
+    padding: 13px 22px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .07em;
+    color: white;
+    background: linear-gradient(135deg,#537aff,#2850e8);
+    border: 1px solid rgba(255,255,255,.17);
+    box-shadow: 0 8px 30px rgba(65,105,255,.28);
+    transition: .2s;
+}
+
+.nav-cta:hover {
+    transform: translate(-50%, -2px);
+    box-shadow: 0 12px 35px rgba(65,105,255,.45);
+}
+
+/* HERO */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    isolation: isolate;
+}
+
+.hero:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 700px;
+    height: 500px;
+    left: 50%;
+    top: 40%;
+    transform: translate(-50%,-50%);
+    background: radial-gradient(ellipse,rgba(47,91,255,.22),transparent 68%);
+    filter: blur(12px);
+}
+
+.hero-inner {
+    padding: 85px 0 90px;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 12px;
+    border: 1px solid rgba(112,149,255,.32);
+    border-radius: 999px;
+    background: rgba(65,105,255,.09);
+    color: #b9caff;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #7095ff;
+    box-shadow: 0 0 13px #7095ff;
+}
+
+h1 {
+    font-size: clamp(42px,8vw,78px);
+    line-height: 1;
+    letter-spacing: -.065em;
+    margin: 25px 0 20px;
+    font-weight: 950;
+}
+
+.gradient {
+    background: linear-gradient(100deg,#fff 5%,#a9bdff 42%,#5680ff 82%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    max-width: 650px;
+    margin: auto;
+    color: var(--muted);
+    font-size: 17px;
+}
+
+/* SECTIONS */
+
+section {
+    padding: 75px 0;
+}
+
+.section-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.kicker {
+    color: var(--blue2);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+h2 {
+    font-size: clamp(28px,4vw,42px);
+    letter-spacing: -.045em;
+    line-height: 1.1;
+    margin-top: 8px;
+}
+
+.section-head p {
+    max-width: 430px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* RECHNER */
+
+.calculator-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 20px;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    padding: 27px;
+    border: 1px solid var(--line);
+    border-radius: 19px;
+    background: linear-gradient(145deg,#142849,#0d1525 75%);
+}
+
+.card.full {
+    grid-column: 1 / -1;
+}
+
+.card h3 {
+    font-size: 21px;
+    letter-spacing: -.035em;
+    margin-bottom: 7px;
+}
+
+.card-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 23px;
+}
+
+/* FORMULARE */
+
+.field {
+    margin-bottom: 17px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #c4d1e8;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    color: white;
+    background: #091426;
+    border: 1px solid rgba(145,170,220,.22);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .2s;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: var(--blue2);
+}
+
+.field select option {
+    color: white;
+    background: #101a2c;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 13px;
+}
+
+.btn {
+    width: 100%;
+    min-height: 47px;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 10px;
+    color: white;
+    background: linear-gradient(135deg,#537aff,#2850e8);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .07em;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(65,105,255,.3);
+}
+
+.btn:disabled {
+    opacity: .65;
+    cursor: wait;
+    transform: none;
+}
+
+.result {
+    margin-top: 19px;
+    padding: 17px;
+    border: 1px solid rgba(112,149,255,.25);
+    border-radius: 12px;
+    background: rgba(65,105,255,.08);
+}
+
+.result-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.result-value {
+    display: block;
+    margin-top: 5px;
+    color: #fff;
+    font-size: clamp(23px,4vw,32px);
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.result-detail {
+    margin-top: 5px;
+    color: #9eb7ff;
+    font-size: 12px;
+}
+
+.status {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.status.error {
+    color: #ff9a9a;
+}
+
+.status.success {
+    color: #83e6b1;
+}
+
+.currency-info {
+    color: #9eb7ff;
+    font-size: 12px;
+    margin: -7px 0 18px;
+}
+
+/* INFO */
+
+.info-box {
+    margin-top: 22px;
+    padding: 17px 19px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--muted);
+    background: rgba(255,255,255,.02);
+    font-size: 12px;
+}
+
+/* FOOTER */
+
+footer {
+    border-top: 1px solid var(--line);
+    padding: 28px 0 35px;
+    color: #8392ad;
+    font-size: 12px;
+}
+
+.footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.small-logo {
+    font-size: 21px;
+    color: white;
+    font-weight: 950;
+    letter-spacing: -.075em;
+}
+
+.footer-links {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.footer-links a:hover {
+    color: white;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 700px) {
+    .wrap {
+        width: calc(100% - 30px);
+    }
+
+    .nav {
+        height: 70px;
+    }
+
+    .logo {
+        font-size: 25px;
+    }
+
+    .hero-inner {
+        padding: 65px 0;
+    }
+
+    section {
+        padding: 55px 0;
+    }
+
+    .section-head {
+        display: block;
+    }
+
+    .section-head p {
+        margin-top: 13px;
+    }
+
+    .calculator-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card.full {
+        grid-column: auto;
+    }
+
+    .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media(max-width: 380px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="wrap nav">
+        <a class="logo" href="index.html">
+            DUP7O<span>.</span>
+        </a>
+
+        <a class="nav-cta" href="index.html">
+            ZURÜCK ↗
+        </a>
+    </div>
+</header>
+
+<div class="hero">
+    <div class="wrap hero-inner">
+
+        <div class="eyebrow">
+            <span class="dot"></span>
+            DUP7O TOOLS
+        </div>
+
+        <h1>
+            DEINE <span class="gradient">RECHNER.</span>
+        </h1>
+
+        <p>
+            Praktische Online-Rechner an einem Ort.
+            Einfach, schnell und kostenlos.
+        </p>
+
+    </div>
+</div>
+
+<!-- MEHRWERTSTEUER -->
+
+<section id="mwst">
+    <div class="wrap">
+
+        <div class="section-head">
+            <div>
+                <div class="kicker">Österreich</div>
+                <h2>MEHRWERTSTEUERRECHNER</h2>
+            </div>
+
+            <p>
+                Berechne Netto- und Bruttopreise mit den
+                österreichischen Umsatzsteuersätzen.
+            </p>
+        </div>
+
+        <div class="calculator-grid">
+
+            <div class="card">
+                <h3>Netto → Brutto</h3>
+
+                <p class="card-description">
+                    Berechne den Bruttopreis inklusive Umsatzsteuer.
+                </p>
+
+                <div class="field">
+                    <label for="netAmount">Nettobetrag (€)</label>
+                    <input type="number" id="netAmount" min="0"
+                           step="0.01" placeholder="z. B. 100">
+                </div>
+
+                <div class="field">
+                    <label for="netTax">Mehrwertsteuersatz</label>
+                    <select id="netTax">
+                        <option value="20">20 % – Normalsteuersatz</option>
+                        <option value="10">10 % – Ermäßigter Steuersatz</option>
+                        <option value="13">13 % – Ermäßigter Steuersatz</option>
+                        <option value="0">0 % – Keine Umsatzsteuer</option>
+                    </select>
+                </div>
+
+                <button class="btn" onclick="calculateNetToGross()">
+                    BRUTTO BERECHNEN
+                </button>
+
+                <div class="result">
+                    <span class="result-label">Bruttobetrag</span>
+                    <strong class="result-value" id="grossResult">0,00 €</strong>
+                    <div class="result-detail" id="netTaxDetail">
+                        Umsatzsteuer: 0,00 €
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Brutto → Netto</h3>
+
+                <p class="card-description">
+                    Berechne den Nettopreis ohne Umsatzsteuer.
+                </p>
+
+                <div class="field">
+                    <label for="grossAmount">Bruttobetrag (€)</label>
+                    <input type="number" id="grossAmount" min="0"
+                           step="0.01" placeholder="z. B. 120">
+                </div>
+
+                <div class="field">
+                    <label for="grossTax">Mehrwertsteuersatz</label>
+                    <select id="grossTax">
+                        <option value="20">20 % – Normalsteuersatz</option>
+                        <option value="10">10 % – Ermäßigter Steuersatz</option>
+                        <option value="13">13 % – Ermäßigter Steuersatz</option>
+                        <option value="0">0 % – Keine Umsatzsteuer</option>
+                    </select>
+                </div>
+
+                <button class="btn" onclick="calculateGrossToNet()">
+                    NETTO BERECHNEN
+                </button>
+
+                <div class="result">
+                    <span class="result-label">Nettobetrag</span>
+                    <strong class="result-value" id="netResult">0,00 €</strong>
+                    <div class="result-detail" id="grossTaxDetail">
+                        Enthaltene Umsatzsteuer: 0,00 €
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="info-box">
+            Hinweis: Die Berechnung verwendet die ausgewählten
+            Steuersätze. Ob ein bestimmter Umsatz tatsächlich
+            steuerpflichtig ist, hängt vom jeweiligen Sachverhalt ab.
+        </div>
+
+    </div>
+</section>
+
+<!-- WÄHRUNGSRECHNER -->
+
+<section id="waehrung">
+    <div class="wrap">
+
+        <div class="section-head">
+            <div>
+                <div class="kicker">Internationale Währungen</div>
+                <h2>WÄHRUNGSRECHNER</h2>
+            </div>
+
+            <p>
+                Wandle Beträge zwischen verschiedenen Währungen um.
+                Die Wechselkurse werden online abgerufen.
+            </p>
+        </div>
+
+        <div class="calculator-grid">
+
+            <div class="card full">
+                <h3>Währung umrechnen</h3>
+
+                <p class="card-description">
+                    Wähle Ausgangs- und Zielwährung aus.
+                    Die Währungsnamen werden vollständig angezeigt.
+                </p>
+
+                <div class="currency-info">
+                    Beispiel: USD = US-Dollar (Amerikanischer Dollar)
+                </div>
+
+                <div class="field">
+                    <label for="currencyAmount">Betrag</label>
+                    <input type="number" id="currencyAmount"
+                           min="0" step="any" value="100"
+                           placeholder="Betrag eingeben">
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="fromCurrency">Von Währung</label>
+                        <select id="fromCurrency"></select>
+                    </div>
+
+                    <div class="field">
+                        <label for="toCurrency">Zu Währung</label>
+                        <select id="toCurrency"></select>
+                    </div>
+                </div>
+
+                <button class="btn" id="convertButton"
+                        onclick="convertCurrency()">
+                    WÄHRUNG UMRECHNEN
+                </button>
+
+                <div class="result">
+                    <span class="result-label">Umgerechneter Betrag</span>
+                    <strong class="result-value" id="currencyResult">—</strong>
+                    <div class="result-detail" id="currencyDetail">
+                        Bitte Betrag und Währungen auswählen.
+                    </div>
+                </div>
+
+                <div class="status" id="currencyStatus" aria-live="polite">
+                    Wechselkurse werden bei Bedarf online geladen.
+                </div>
+
+                <div class="info-box">
+                    Die Wechselkurse stammen von der Frankfurter-API.
+                    Es handelt sich um Referenzkurse, nicht zwingend
+                    um den Kurs deiner Bank oder deines Zahlungsanbieters.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+    <div class="wrap footer-inner">
+
+        <div>
+            <div class="small-logo">DUP7O<span>.</span></div>
+            <div>Gaming · Community · Experience</div>
+        </div>
+
+        <div class="footer-links">
+            <a href="index.html">Startseite</a>
+            <a href="#mwst">Mehrwertsteuer</a>
+            <a href="#waehrung">Währungen</a>
+        </div>
+
+        <div>
+            © <span id="year"></span> DUP7O
+        </div>
+
+    </div>
+</footer>
+
+<script>
+
+/* JAHR */
+
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+
+/* ZAHLENFORMAT */
+
+function formatEuro(value) {
+    return new Intl.NumberFormat("de-AT", {
+        style: "currency",
+        currency: "EUR"
+    }).format(value);
+}
+
+
+/* NETTO → BRUTTO */
+
+function calculateNetToGross() {
+
+    const net = Number(document.getElementById("netAmount").value);
+    const taxRate = Number(document.getElementById("netTax").value);
+
+    if (!Number.isFinite(net) || net < 0 ||
+        document.getElementById("netAmount").value.trim() === "") {
+        alert("Bitte gib einen gültigen Nettobetrag ein.");
+        return;
+    }
+
+    const tax = net * taxRate / 100;
+    const gross = net + tax;
+
+    document.getElementById("grossResult").textContent =
+        formatEuro(gross);
+
+    document.getElementById("netTaxDetail").textContent =
+        "Umsatzsteuer (" + taxRate + " %): " + formatEuro(tax);
+}
+
+
+/* BRUTTO → NETTO */
+
+function calculateGrossToNet() {
+
+    const gross = Number(document.getElementById("grossAmount").value);
+    const taxRate = Number(document.getElementById("grossTax").value);
+
+    if (!Number.isFinite(gross) || gross < 0 ||
+        document.getElementById("grossAmount").value.trim() === "") {
+        alert("Bitte gib einen gültigen Bruttobetrag ein.");
+        return;
+    }
+
+    const net = gross / (1 + taxRate / 100);
+    const tax = gross - net;
+
+    document.getElementById("netResult").textContent =
+        formatEuro(net);
+
+    document.getElementById("grossTaxDetail").textContent =
+        "Enthaltene Umsatzsteuer (" + taxRate + " %): " +
+        formatEuro(tax);
+}
+
+
+/* WÄHRUNGEN */
+
+const currencies = {
+    AED: "VAE-Dirham",
+    AUD: "Australischer Dollar",
+    BGN: "Bulgarischer Lew",
+    BRL: "Brasilianischer Real",
+    CAD: "Kanadischer Dollar",
+    CHF: "Schweizer Franken",
+    CNY: "Chinesischer Yuan",
+    CZK: "Tschechische Krone",
+    DKK: "Dänische Krone",
+    EUR: "Euro",
+    GBP: "Britisches Pfund",
+    HKD: "Hongkong-Dollar",
+    HUF: "Ungarischer Forint",
+    IDR: "Indonesische Rupiah",
+    ILS: "Israelischer Schekel",
+    INR: "Indische Rupie",
+    ISK: "Isländische Krone",
+    JPY: "Japanischer Yen",
+    KRW: "Südkoreanischer Won",
+    MXN: "Mexikanischer Peso",
+    MYR: "Malaysischer Ringgit",
+    NOK: "Norwegische Krone",
+    NZD: "Neuseeland-Dollar",
+    PHP: "Philippinischer Peso",
+    PLN: "Polnischer Złoty",
+    RON: "Rumänischer Leu",
+    SEK: "Schwedische Krone",
+    SGD: "Singapur-Dollar",
+    THB: "Thailändischer Baht",
+    TRY: "Türkische Lira",
+    USD: "US-Dollar (Amerikanischer Dollar)",
+    ZAR: "Südafrikanischer Rand"
+};
+
+
+/* AUSWAHLLISTEN */
+
+function populateCurrencySelects() {
+
+    const fromSelect = document.getElementById("fromCurrency");
+    const toSelect = document.getElementById("toCurrency");
+
+    const codes = Object.keys(currencies).sort();
+
+    codes.forEach(code => {
+
+        const label = code + " – " + currencies[code];
+
+        const optionFrom = document.createElement("option");
+        optionFrom.value = code;
+        optionFrom.textContent = label;
+
+        const optionTo = document.createElement("option");
+        optionTo.value = code;
+        optionTo.textContent = label;
+
+        fromSelect.appendChild(optionFrom);
+        toSelect.appendChild(optionTo);
+
+    });
+
+    fromSelect.value = "EUR";
+    toSelect.value = "USD";
+}
+
+
+/* WÄHRUNG UMRECHNEN */
+
+async function convertCurrency() {
+
+    const amountInput = document.getElementById("currencyAmount");
+    const amount = Number(amountInput.value);
+
+    const from = document.getElementById("fromCurrency").value;
+    const to = document.getElementById("toCurrency").value;
+
+    const result = document.getElementById("currencyResult");
+    const detail = document.getElementById("currencyDetail");
+    const status = document.getElementById("currencyStatus");
+    const button = document.getElementById("convertButton");
+
+    if (!Number.isFinite(amount) || amount < 0 ||
+        amountInput.value.trim() === "") {
+        status.textContent = "Bitte gib einen gültigen Betrag ein.";
+        status.className = "status error";
+        return;
+    }
+
+    if (!from || !to) {
+        status.textContent = "Bitte wähle beide Währungen aus.";
+        status.className = "status error";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "KURSE WERDEN GELADEN ...";
+
+    result.textContent = "Lädt ...";
+    detail.textContent = "";
+    status.textContent = "Wechselkurs wird abgerufen ...";
+    status.className = "status";
+
+    try {
+
+        let rate = 1;
+
+        if (from !== to) {
+
+            const url =
+                "https://api.frankfurter.dev/v1/latest?base=" +
+                encodeURIComponent(from) +
+                "&symbols=" +
+                encodeURIComponent(to);
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Wechselkurs konnte nicht geladen werden.");
+            }
+
+            const data = await response.json();
+
+            if (!data.rates ||
+                typeof data.rates[to] !== "number") {
+                throw new Error("Für diese Währung ist kein Kurs verfügbar.");
+            }
+
+            rate = data.rates[to];
+        }
+
+        const converted = amount * rate;
+
+        const formattedAmount = new Intl.NumberFormat("de-DE", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 4
+        }).format(converted);
+
+        const formattedRate = new Intl.NumberFormat("de-DE", {
+            minimumFractionDigits: 4,
+            maximumFractionDigits: 6
+        }).format(rate);
+
+        result.textContent = formattedAmount + " " + to;
+
+        detail.textContent =
+            currencies[to] + " · 1 " + from +
+            " = " + formattedRate + " " + to;
+
+        status.textContent = "Wechselkurs erfolgreich geladen.";
+        status.className = "status success";
+
+    } catch (error) {
+
+        result.textContent = "Nicht verfügbar";
+        detail.textContent = "Bitte versuche es später erneut.";
+        status.textContent = "Fehler: " + error.message;
+        status.className = "status error";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "WÄHRUNG UMRECHNEN";
+
+    }
+}
+
+
+/* START */
+
+populateCurrencySelects();
+
+document.getElementById("currencyAmount")
+    .addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            convertCurrency();
+        }
+    });
+
+</script>
+
+</body>
+</html>
