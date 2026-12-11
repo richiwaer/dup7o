@@ -711,15 +711,19 @@ function renderShoppingList() {
   updateShoppingNavigation();
 }
 async function copyShoppingList() {
-  if (!shoppingList.length) {
-    alert("Deine Einkaufsliste ist noch leer.");
+  // Erledigte bzw. durchgestrichene Einträge beim Kopieren auslassen.
+  const remainingItems = shoppingList.filter(item => !item.checked);
+
+  if (!remainingItems.length) {
+    alert("Es gibt keine offenen Einträge zum Kopieren.");
     return;
   }
 
-  const text = shoppingList.map(item => {
+  // Ein Produkt pro Zeile, inklusive Menge und Einheit.
+  const text = remainingItems.map(item => {
     const quantity = [item.amount, item.unit].filter(Boolean).join(" ");
-    return `• ${quantity ? quantity + " " : ""}${item.name}`;
-  }).join("\\n");
+    return `${quantity ? quantity + " " : ""}${item.name}`;
+  }).join("\n");
 
   try {
     if (navigator.clipboard && window.isSecureContext) {
@@ -729,19 +733,18 @@ async function copyShoppingList() {
       field.value = text;
       field.setAttribute("readonly", "");
       field.style.position = "fixed";
-      field.style.opacity = "0";
+      field.style.left = "-9999px";
       document.body.appendChild(field);
       field.select();
       const copied = document.execCommand("copy");
       field.remove();
       if (!copied) throw new Error("Kopieren nicht möglich");
     }
-    alert("Einkaufsliste wurde kopiert. Du kannst sie jetzt in deine Notizen-App einfügen.");
+    alert("Deine offenen Einkäufe wurden als Liste kopiert. Du kannst sie jetzt in deine Notizen-App einfügen.");
   } catch (error) {
-    alert("Die Einkaufsliste konnte leider nicht automatisch kopiert werden. Bitte öffne die Seite über HTTPS oder einen aktuellen Browser und versuche es erneut.");
+    alert("Die Einkaufsliste konnte leider nicht automatisch kopiert werden. Bitte versuche es in einem aktuellen Browser erneut.");
   }
 }
-
 function toggleShoppingItem(id,checked) {
   const i=shoppingList.find(x=>x.id===id);
   if (!i) return;
