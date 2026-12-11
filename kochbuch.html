@@ -666,5 +666,110 @@ function importData(event) {
 updateShoppingNavigation();
 renderRecipes();
 </script>
+
+<style>
+  .maintenance-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: grid;
+    place-items: center;
+    padding: 28px 18px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(231,221,206,.85), transparent 55%),
+      #f8f5ef;
+    color: #40392f;
+    font-family: "Segoe UI", Arial, sans-serif;
+    text-align: center;
+  }
+  .maintenance-card {
+    width: min(100%, 560px);
+    padding: clamp(30px, 6vw, 58px);
+    background: rgba(255,253,249,.94);
+    border: 1px solid #e6ddd0;
+    border-radius: 22px;
+    box-shadow: 0 18px 60px rgba(80,63,42,.09);
+  }
+  .maintenance-mark {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 25px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #eee6da;
+    font-size: 38px;
+  }
+  .maintenance-kicker {
+    margin: 0 0 12px;
+    color: #81705a;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .maintenance-card h1 {
+    margin: 0;
+    font: normal clamp(30px, 6vw, 43px)/1.15 Georgia, serif;
+  }
+  .maintenance-copy {
+    max-width: 390px;
+    margin: 18px auto 27px;
+    color: #8a8073;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .maintenance-track {
+    width: min(100%, 300px);
+    height: 6px;
+    margin: 0 auto 13px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #eee6da;
+  }
+  .maintenance-track span {
+    display: block;
+    width: 38%;
+    height: 100%;
+    border-radius: inherit;
+    background: #b7a58b;
+    animation: maintenance-slide 1.8s ease-in-out infinite;
+  }
+  .maintenance-status {
+    color: #81705a;
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+  .maintenance-footer {
+    margin: 34px 0 0;
+    color: #a49a8d;
+    font-size: 12px;
+  }
+  @keyframes maintenance-slide {
+    0% { transform: translateX(-110%); }
+    55% { transform: translateX(170%); }
+    100% { transform: translateX(270%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .maintenance-track span { animation: none; width: 100%; }
+  }
+</style>
+
+<div class="maintenance-screen" role="status" aria-live="polite">
+  <section class="maintenance-card">
+    <div class="maintenance-mark" aria-hidden="true">🛠️</div>
+    <p class="maintenance-kicker">Jackis kleines Kochbuch</p>
+    <h1>Wir sind gleich zurück!</h1>
+    <p class="maintenance-copy">
+      Unsere Seite bekommt gerade ein kleines Update.
+      Wir arbeiten im Hintergrund daran, alles noch schöner zu machen.
+      Bitte schau in Kürze wieder vorbei.
+    </p>
+    <div class="maintenance-track" aria-hidden="true"><span></span></div>
+    <div class="maintenance-status">Wartungsarbeiten laufen …</div>
+    <p class="maintenance-footer">Vielen Dank für deine Geduld ♥</p>
+  </section>
+</div>
+
 </body>
 </html>
