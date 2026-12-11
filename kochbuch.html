@@ -48,6 +48,10 @@ label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
 .recipe-card p{color:var(--muted);font-size:14px;line-height:1.5}
 .recipe-card-bottom{border-top:1px solid var(--line);padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .category-tag{display:inline-block;background:var(--sand);border-radius:20px;padding:5px 9px;font-size:12px;color:var(--beige-dark)}
+.plant-points-badge{display:inline-flex;align-items:center;gap:5px;margin:9px 0 2px;padding:7px 10px;border-radius:20px;background:#e8f0e5;color:#426342;font-size:13px;font-weight:700}
+.nutrition-summary{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.nutrition-chip{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--ink)}
+.nutrition-chip strong{display:block;font-size:14px;margin-top:2px}
 .recipe-select{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:normal;cursor:pointer}
 .recipe-select input,.ingredient-check input{width:17px;height:17px;accent-color:var(--beige-dark)}
 .recipe-actions{display:flex;gap:6px;flex-wrap:wrap}
@@ -218,6 +222,21 @@ footer{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
     <div id="ingredientFields"></div>
     <button type="button" class="secondary" onclick="addIngredientField()">＋ Zutat hinzufügen</button>
 
+    <h3 style="margin-top:24px">Nährwerte pro Portion</h3>
+    <p class="subtitle">Trage die Nährwerte pro Portion ein (z. B. laut Verpackung oder Rezeptberechnung). Sie werden auf der Rezeptkarte und in der Detailansicht angezeigt.</p>
+    <div class="form-grid">
+      <div class="field"><label for="nutritionCalories">Kalorien (kcal)</label><input id="nutritionCalories" type="number" min="0" step="1" placeholder="z. B. 450"></div>
+      <div class="field"><label for="nutritionProtein">Eiweiß (g)</label><input id="nutritionProtein" type="number" min="0" step="0.1" placeholder="z. B. 22"></div>
+      <div class="field"><label for="nutritionCarbs">Kohlenhydrate (g)</label><input id="nutritionCarbs" type="number" min="0" step="0.1" placeholder="z. B. 48"></div>
+      <div class="field"><label for="nutritionFat">Fett (g)</label><input id="nutritionFat" type="number" min="0" step="0.1" placeholder="z. B. 16"></div>
+    </div>
+
+    <div id="plantPointsPreview" class="plant-preview" aria-live="polite">
+      <div>🌱 Dieses Rezept bringt dir <strong id="plantPointsValue">0</strong> Pflanzenpunkte!</div>
+      <div id="plantPointsList" class="plant-list">Füge Zutaten hinzu, um deine Pflanzenpunkte zu sehen.</div>
+      <p class="subtitle">Gezählt werden unterschiedliche pflanzliche Lebensmittel aus deiner 30-Pflanzen-Liste. Explizit angegebene Farben zählen extra.</p>
+    </div>
+
     <div class="field" style="margin-top:22px">
       <label for="recipeSteps">Zubereitung</label>
       <textarea id="recipeSteps" placeholder="1. Zwiebel schneiden ..."></textarea>
@@ -242,6 +261,9 @@ footer{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
     </div>
     <div class="shopping-summary"><span id="shoppingProgress">0 von 0 erledigt</span><span id="shoppingSources"></span></div>
     <div class="header-actions" style="margin:14px 0">
+      <button type="button" onclick="copyShoppingList()">📋 Einkaufsliste kopieren</button>
+    </div>
+    <div class="header-actions" style="margin:14px 0">
       <button class="secondary small" onclick="removeCheckedItems()">Erledigte entfernen</button>
       <button class="secondary small" onclick="uncheckAllItems()">Alle Häkchen entfernen</button>
       <button class="danger small" onclick="clearShoppingList()">Liste leeren</button>
@@ -265,7 +287,82 @@ let recipes = loadRecipes();
 let shoppingList = loadShoppingList();
 let selectedRecipeIds = new Set();
 let currentRecipeId = null;
+
 let pendingPhotoData = "";
+
+// Pflanzen aus der bereitgestellten 30-Pflanzen-Liste (PDF).
+// Synonyme und Schreibvarianten werden für die Erkennung zusammengeführt.
+const PLANT_TERMS = [
+"Artischocken","Auberginen","Avocado","Blumenkohl","Romanesco","Brennnesseln","Brokkoli","Fenchel","Flower Sprouts","Frühlingszwiebeln","Giersch","Grünkohl","Gurken","Haferwurzeln","Kardone","Kardy","Karotten","Kartoffeln","Klettenwurzeln","Knoblauch","Knollenziest","Stachys","Kochbananen","Kohlrabi","Kürbis","Lauch","Lotoswurzel","Mairüben","Mais","Zuckermais","Mangold","Maniok","Mönchsbart","Okra","Pak Choi","Paprika","Peperoni","Petersilienwurzeln","Puntarelle","Catalogna","Queller","Radieschen","Rettich","Rosenkohl","Rote Rüben","Rotkohl","Schalotten","Schwarzkohl","Schwarzwurzeln","Sellerieknolle","Selleriestange","Spargel","Spargelsalat","Chinesische Keule","Spinat","Stängelkohl","Cima di rapa","Steckrüben","Süßkartoffeln","Taro","Tatsoi","Tomaten","Tomatillo","Topinambur","Wasserkastanie","Weinblätter","Weißkohl","Wirsing","Yamswurzel","Zucchini","Zucchiniblüten","Zwiebeln",
+"Asia-Salate","Mizuna","Blattsenf","Batavia-Salat","Brunnenkresse","Chicorée","Chinakohl","Eichblattsalat","Eisbergsalat","Grazer Krauthäuptel","Endiviensalat","Friséesalat","Feldsalat","Kopfsalat","Kresse","Löwenzahn","Lollo Bianco","Lollo Rosso","Microgreens","Portulak","Radicchio","Römersalat","Rucola","Sprossen","Zuckerhut",
+"Algen","Austernseitlinge","Champignons","Enoki","Kräuterseitlinge","Morcheln","Parasole","Pfifferlinge","Shiitake","Steinpilze","Trüffeln",
+"Anis","Bärlauch","Basilikum","Bohnenkraut","Chili","Curry","Dill","Estragon","Fenchelsamen","Galgant","Gewürznelken","Hibiskusblüten","Holunderblüten","Ingwer","Kamille","Kapern","Kapernbeeren","Kardamom","Kerbel","Koriandersamen","Koriandergrün","Kreuzkümmel","Kümmel","Kurkuma","Lavendelblüten","Liebstöckel","Lorbeer","Majoran","Meerrettich","Minze","Muskatnuss","Mazis","Muskatblüte","Oregano","Paprikapulver","Petersilie","Pfeffer","Piment","Pimpinelle","Rosmarin","Safran","Salbei","Sauerampfer","Sauerklee","Schnittknoblauch","Schnittlauch","Schwarzkümmel","Senf","Shiso","Perilla","Sternanis","Sumach","Tamarinde","Thymian","Vanille","Wasabi","Wildkräuter","Zimt","Zitronengras","Zitronenmelisse","Zitronenverbene",
+"Adzukibohnen","Bohnen","Augenbohnen","Borlottibohnen","Cannellinibohnen","Feuerbohnen","Käferbohnen","Kidneybohnen","rote Bohnen","schwarze Bohnen","Wachtelbohnen","Pintobohnen","weiße Bohnen","Fisolen","grüne Bohnen","Edamame","Sojabohnen","grüne Sojabohnen","Erbsen","Zuckerschoten","Favabohnen","Dicke Bohnen","Kichererbsen","Linsen","Belugalinsen","Puy-Linsen","Lupinen","Mungbohnen","Schälerbsen","Tofu",
+"Amaranth","Buchweizen","Dinkel","Einkorn","Emmer","Gerste","Hafer","Hartweizen","Hirse","Kamut","Khorasan","Polenta","Naturreis","Quinoa","Roggen","Sorghum","Teff","Weizen","Wildreis","Bulgur","Grütze","Graupen","Couscous","Flocken","Grieß","Vollkornmehl","Vollkornbrot","Vollkornpasta","Vollkornnudeln",
+"Bucheckern","Cashewnüsse","Chiasamen","Erdnüsse","Erdmandeln","Hanfsamen","Haselnüsse","Kastanien","Kokosnuss","Kürbiskerne","Leinsamen","Macadamianüsse","Mandeln","Mohn","Olivenöl","Paranüsse","Pekannüsse","Pinienkerne","Pistazien","Sesam","Tahin","Sonnenblumenkerne","Walnüsse",
+"Ananas","Äpfel","Apfel","Aprikosen","Marillen","Bananen","Berberitzen","Bergamotten","Birnen","Bitterorangen","Brombeeren","Cranberrys","Cranberries","Datteln","Drachenfrucht","Pitahaya","Durian","Erdbeeren","Feigen","Gojibeeren","Granatapfel","Grapefruits","Guaven","Hagebutten","Heidelbeeren","Himbeeren","Holunderbeeren","Jackfrucht","Johannisbeeren","Jostabeeren","Kaki","Sharon","Kirschen","Kiwi","Kornelkirschen","Kumquats","Limetten","Litschis","Mandarinen","Mango","Maracuja","Passionsfrucht","Maulbeeren","Melone","Mirabellen","Mispeln","Nashi","Nektarinen","Orangen","Papau","Papaya","Pfirsiche","Pflaumen","Pomelos","Physalis","Preiselbeeren","Quitten","Rhabarber","Sanddorn","Schlehen","Stachelbeeren","Sternfrucht","Karambole","Trauben","Rosinen","Vogelbeeren","Yuzu","Zitronen","Zwetschken",
+"Grüntee","Kaffee","Kakao","Schokolade","Matcha","Oolongtee","Pu-Erh-Tee","Schwarztee","Weißer Tee",
+"Kimchi","Sauerkraut","Salzzitronen","Umeboshi","Kombucha","Miso","Nattō","Oliven","Sauerteigbrot","Tempeh"
+];
+
+function normalizePlantText(value) {
+  return String(value || "").toLocaleLowerCase("de")
+    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/ß/g, "ss").replace(/[–—-]/g, " ")
+    .replace(/[^a-z0-9 ]/g, " ").replace(/\\s+/g, " ").trim();
+}
+
+function plantMatches(ingredientName) {
+  const raw = String(ingredientName || "").trim();
+  const normalized = normalizePlantText(raw);
+  if (!normalized) return [];
+  const sorted = [...new Set(PLANT_TERMS)].sort((a,b)=>normalizePlantText(b).length-normalizePlantText(a).length);
+  const found = [];
+  const occupied = [];
+  for (const term of sorted) {
+    const needle = normalizePlantText(term);
+    if (!needle || needle.length < 3) continue;
+    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    const re = new RegExp("(^| )" + escaped + "(?= |$)", "i");
+    const match = re.exec(normalized);
+    if (!match) continue;
+    const start = match.index + match[1].length;
+    const end = start + needle.length;
+    if (occupied.some(([a,b])=>start < b && end > a)) continue;
+    occupied.push([start,end]);
+    found.push({term, start, end});
+  }
+  // Einmalige Pflanze je Lebensmittel; ausdrücklich genannte Farben/Sorten zählen zusätzlich.
+  const colorWords = ["rot","rote","roter","rotes","rotkohl","gelb","gelbe","gelber","gelbes","gruen","gruene","gruner","gruenes","violett","lila","orange","weiss","weisse","schwarz","schwarze","braun","braune"];
+  return found.map(item => {
+    const before = normalized.slice(Math.max(0,item.start-24),item.start).trim().split(" ");
+    const after = normalized.slice(item.end,item.end+24).trim().split(" ");
+    const qualifiers = [...before.slice(-2),...after.slice(0,2)].filter(w=>colorWords.includes(w));
+    return {name:item.term, key:normalizePlantText(item.term) + (qualifiers.length ? ":"+[...new Set(qualifiers)].sort().join("-") : "")};
+  });
+}
+
+function getRecipePlantScore(ingredients) {
+  const plants = new Map();
+  (ingredients || []).forEach(i => {
+    plantMatches(i.name).forEach(p => {
+      if (!plants.has(p.key)) plants.set(p.key,p.name + (p.key.includes(":") ? " ("+p.key.split(":")[1]+")" : ""));
+    });
+  });
+  return {points:plants.size, plants:[...plants.values()]};
+}
+
+function updatePlantPointsPreview() {
+  const result = getRecipePlantScore(readIngredientFields());
+  const value = document.getElementById("plantPointsValue");
+  const list = document.getElementById("plantPointsList");
+  if (!value || !list) return;
+  value.textContent = result.points;
+  list.textContent = result.plants.length
+    ? "Erkannt: " + result.plants.join(", ")
+    : "Noch keine passenden pflanzlichen Lebensmittel erkannt.";
+}
+
 
 function loadRecipes() {
   try {
@@ -310,6 +407,21 @@ function updateShoppingNavigation() {
   document.getElementById("shoppingNav").textContent = `🛒 Einkaufsliste (${n})`;
 }
 
+function renderNutritionSummary(nutrition) {
+  if (!nutrition) return "";
+  const items = [
+    ["Kalorien", nutrition.calories, "kcal"],
+    ["Eiweiß", nutrition.protein, "g"],
+    ["Kohlenhydrate", nutrition.carbs, "g"],
+    ["Fett", nutrition.fat, "g"]
+  ].filter(item => item[1] !== "" && item[1] !== null && item[1] !== undefined);
+  if (!items.length) return "";
+  return `<div class="nutrition-summary">${items.map(([label,value,unit]) => `<span class="nutrition-chip">${label}<strong>${escapeHTML(value)} ${unit}</strong></span>`).join("")}</div>`;
+}
+function readNutritionFields() {
+  const value = id => document.getElementById(id).value;
+  return {calories:value("nutritionCalories"), protein:value("nutritionProtein"), carbs:value("nutritionCarbs"), fat:value("nutritionFat")};
+}
 function renderRecipes() {
   const grid = document.getElementById("recipeGrid");
   const search = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -349,6 +461,8 @@ function renderRecipes() {
           <p>${escapeHTML(r.description||"Ein leckeres Rezept für deine Sammlung.")}</p>
           <p>⏱ ${r.time ? escapeHTML(r.time)+" Minuten" : "Keine Zeitangabe"} · 🍽 ${escapeHTML(r.servings||4)} Portionen</p>
           <p>${(r.ingredients||[]).length} Zutaten</p>
+          <div class="plant-points-badge">🌱 ${getRecipePlantScore(r.ingredients||[]).points} Pflanzenpunkte</div>
+          ${renderNutritionSummary(r.nutrition)}
         </div>
         <div class="recipe-card-bottom">
           <button class="secondary small" onclick="showRecipe('${r.id}')">Rezept ansehen</button>
@@ -429,6 +543,7 @@ function openNewRecipe() {
   document.getElementById("recipeForm").reset();
   document.getElementById("recipeId").value="";
   document.getElementById("recipeServings").value=4;
+  ["nutritionCalories","nutritionProtein","nutritionCarbs","nutritionFat"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("formTitle").textContent="Neues Rezept";
   document.getElementById("ingredientFields").innerHTML="";
   addIngredientField();addIngredientField();
@@ -445,6 +560,8 @@ function addIngredientField(ingredient={}) {
     <button type="button" class="danger small" aria-label="Zutat entfernen">×</button>`;
   row.querySelector("button").addEventListener("click",()=>row.remove());
   document.getElementById("ingredientFields").appendChild(row);
+  row.querySelector(".ingredient-name").addEventListener("input", updatePlantPointsPreview);
+  updatePlantPointsPreview();
 }
 function readIngredientFields() {
   return [...document.querySelectorAll("#ingredientFields .ingredient-row")]
@@ -467,6 +584,9 @@ function saveRecipe(event) {
     servings:Math.max(1,Number(document.getElementById("recipeServings").value)||4),
     description:document.getElementById("recipeDescription").value.trim(),
     ingredients:readIngredientFields(),
+    plantPoints:getRecipePlantScore(readIngredientFields()).points,
+    plantFoods:getRecipePlantScore(readIngredientFields()).plants,
+    nutrition:readNutritionFields(),
     steps:document.getElementById("recipeSteps").value.trim(),
     notes:document.getElementById("recipeNotes").value.trim(),
     favorite:old?old.favorite:false,
@@ -489,6 +609,10 @@ function editRecipe(id) {
   document.getElementById("recipeTime").value=r.time||"";
   document.getElementById("recipeServings").value=r.servings||4;
   document.getElementById("recipeDescription").value=r.description||"";
+  document.getElementById("nutritionCalories").value=r.nutrition?.calories ?? "";
+  document.getElementById("nutritionProtein").value=r.nutrition?.protein ?? "";
+  document.getElementById("nutritionCarbs").value=r.nutrition?.carbs ?? "";
+  document.getElementById("nutritionFat").value=r.nutrition?.fat ?? "";
   document.getElementById("recipeSteps").value=r.steps||"";
   document.getElementById("recipeNotes").value=r.notes||"";
   document.getElementById("formTitle").textContent="Rezept bearbeiten";
@@ -516,6 +640,8 @@ function showRecipe(id) {
     <span class="category-tag">${escapeHTML(r.category||"Sonstiges")}</span>
     ${r.photo?`<img class="detail-photo" src="${r.photo}" alt="Foto von ${escapeHTML(r.name)}">`:""}
     <div class="detail-meta">⏱ ${r.time?escapeHTML(r.time)+" Minuten":"Keine Zeitangabe"} · 🍽 ${escapeHTML(r.servings||4)} Portionen</div>
+    <div class="plant-points-badge">🌱 ${getRecipePlantScore(r.ingredients||[]).points} Pflanzenpunkte in diesem Gericht</div>
+    ${renderNutritionSummary(r.nutrition)}
     ${r.description?`<p>${escapeHTML(r.description)}</p>`:""}
     <div class="detail-columns">
       <div><h3>Zutaten</h3>
@@ -584,6 +710,38 @@ function renderShoppingList() {
   document.getElementById("shoppingSources").textContent=sources.length?`Rezepte: ${sources.join(", ")}`:"Manuell erstellte Liste";
   updateShoppingNavigation();
 }
+async function copyShoppingList() {
+  if (!shoppingList.length) {
+    alert("Deine Einkaufsliste ist noch leer.");
+    return;
+  }
+
+  const text = shoppingList.map(item => {
+    const quantity = [item.amount, item.unit].filter(Boolean).join(" ");
+    return `• ${quantity ? quantity + " " : ""}${item.name}`;
+  }).join("\\n");
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("Kopieren nicht möglich");
+    }
+    alert("Einkaufsliste wurde kopiert. Du kannst sie jetzt in deine Notizen-App einfügen.");
+  } catch (error) {
+    alert("Die Einkaufsliste konnte leider nicht automatisch kopiert werden. Bitte öffne die Seite über HTTPS oder einen aktuellen Browser und versuche es erneut.");
+  }
+}
+
 function toggleShoppingItem(id,checked) {
   const i=shoppingList.find(x=>x.id===id);
   if (!i) return;
@@ -665,111 +823,7 @@ function importData(event) {
 
 updateShoppingNavigation();
 renderRecipes();
+updatePlantPointsPreview();
 </script>
-
-<style>
-  .maintenance-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    display: grid;
-    place-items: center;
-    padding: 28px 18px;
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(231,221,206,.85), transparent 55%),
-      #f8f5ef;
-    color: #40392f;
-    font-family: "Segoe UI", Arial, sans-serif;
-    text-align: center;
-  }
-  .maintenance-card {
-    width: min(100%, 560px);
-    padding: clamp(30px, 6vw, 58px);
-    background: rgba(255,253,249,.94);
-    border: 1px solid #e6ddd0;
-    border-radius: 22px;
-    box-shadow: 0 18px 60px rgba(80,63,42,.09);
-  }
-  .maintenance-mark {
-    width: 82px;
-    height: 82px;
-    margin: 0 auto 25px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: #eee6da;
-    font-size: 38px;
-  }
-  .maintenance-kicker {
-    margin: 0 0 12px;
-    color: #81705a;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-  }
-  .maintenance-card h1 {
-    margin: 0;
-    font: normal clamp(30px, 6vw, 43px)/1.15 Georgia, serif;
-  }
-  .maintenance-copy {
-    max-width: 390px;
-    margin: 18px auto 27px;
-    color: #8a8073;
-    font-size: 15px;
-    line-height: 1.7;
-  }
-  .maintenance-track {
-    width: min(100%, 300px);
-    height: 6px;
-    margin: 0 auto 13px;
-    overflow: hidden;
-    border-radius: 20px;
-    background: #eee6da;
-  }
-  .maintenance-track span {
-    display: block;
-    width: 38%;
-    height: 100%;
-    border-radius: inherit;
-    background: #b7a58b;
-    animation: maintenance-slide 1.8s ease-in-out infinite;
-  }
-  .maintenance-status {
-    color: #81705a;
-    font-size: 12px;
-    letter-spacing: .04em;
-  }
-  .maintenance-footer {
-    margin: 34px 0 0;
-    color: #a49a8d;
-    font-size: 12px;
-  }
-  @keyframes maintenance-slide {
-    0% { transform: translateX(-110%); }
-    55% { transform: translateX(170%); }
-    100% { transform: translateX(270%); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .maintenance-track span { animation: none; width: 100%; }
-  }
-</style>
-
-<div class="maintenance-screen" role="status" aria-live="polite">
-  <section class="maintenance-card">
-    <div class="maintenance-mark" aria-hidden="true">🛠️</div>
-    <p class="maintenance-kicker">Jackis kleines Kochbuch</p>
-    <h1>Wir sind gleich zurück!</h1>
-    <p class="maintenance-copy">
-      Unsere Seite bekommt gerade ein kleines Update.
-      Wir arbeiten im Hintergrund daran, alles noch schöner zu machen.
-      Bitte schau in Kürze wieder vorbei.
-    </p>
-    <div class="maintenance-track" aria-hidden="true"><span></span></div>
-    <div class="maintenance-status">Wartungsarbeiten laufen …</div>
-    <p class="maintenance-footer">Vielen Dank für deine Geduld ♥</p>
-  </section>
-</div>
-
 </body>
 </html>
